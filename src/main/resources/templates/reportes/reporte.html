@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>GAMMS - Reportes</title>
+    <link rel="stylesheet" th:href="@{/css/gamms.css}">
+</head>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    const etiquetas = /*[[${etiquetas}]]*/ [];
+    const valores = /*[[${valores}]]*/ [];
+
+    new Chart(document.getElementById('graficoReporte'), {
+        type: 'line',
+        data: {
+            labels: etiquetas,
+            datasets: [{
+                label: 'Total vendido (S/)',
+                data: valores,
+                borderColor: '#14b8a6',
+                backgroundColor: 'rgba(20, 184, 166, 0.2)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 5,
+                pointBackgroundColor: '#14b8a6'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+    <div class="contenedor">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+        <main class="main">
+            <h1>Reportes</h1>
+
+            <form class="barra" th:action="@{/reportes}" method="get">
+                <label>Desde</label>
+                <input type="date" name="desde" th:value="${desde}">
+                <label>Hasta</label>
+                <input type="date" name="hasta" th:value="${hasta}">
+                <button class="btn btn-principal" type="submit">Consultar</button>
+            </form>
+
+            <div class="tarjetas" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="tarjeta">Cantidad de ventas<div class="valor" th:text="${cantidadVentas}">0</div>
+                </div>
+                <div class="tarjeta">Total vendido
+                    <div class="valor" th:text="'S/ ' + ${#numbers.formatDecimal(totalVendido, 1, 2)}">S/ 0.00</div>
+                </div>
+            </div>
+
+            <div class="grafico">
+                <h3>Ventas por periodo</h3>
+                <div class="grafico-caja"><canvas id="graficoReporte"></canvas></div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Venta</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="v : ${ventas}">
+                        <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td th:text="'Venta #' + ${v.id}">Venta #1</td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(v.total, 1, 2)}">S/ 0.00</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ventas)}">
+                        <td colspan="3">No hay ventas en este periodo.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </main>
+    </div>
+</body>
+
+</html>

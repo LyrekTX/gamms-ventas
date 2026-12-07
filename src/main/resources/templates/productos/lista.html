@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GAMMS | Productos</title><link rel="stylesheet" th:href="@{/css/gamms.css}"></head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor"><div th:replace="~{fragments/layout :: sidebar}"></div>
+<main class="main dashboard-main">
+    <div class="page-heading"><div><span class="eyebrow">CATÁLOGO E INVENTARIO</span><h1>Productos</h1><p>Controla precios y existencias que se muestran en la tienda.</p></div><a class="btn btn-principal" th:href="@{/productos/nuevo}" th:if="${puedeEditar}">＋ Nuevo producto</a></div>
+    <section class="client-tools dash-card"><div><span class="eyebrow">CATÁLOGO GAMMS</span><strong th:text="${productos.size()}">0</strong><small>productos registrados</small></div><form th:action="@{/productos}" method="get" class="client-search"><input type="search" name="q" th:value="${q}" placeholder="Buscar producto"><button class="btn" type="submit">Buscar</button><a class="clear-search" th:href="@{/productos}" th:if="${q != null and !q.isEmpty()}">Limpiar</a></form></section>
+    <section class="dash-card recent-card"><div class="table-scroll"><table class="dash-table product-table"><thead><tr><th>Producto</th><th>Precio</th><th>Existencias</th><th th:if="${puedeEditar or puedeEliminar}">Acciones</th></tr></thead><tbody>
+        <tr th:each="p : ${productos}"><td class="total-cell" th:text="${p.nombre}">Producto</td><td th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 2)}">S/ 0.00</td><td><b th:text="${p.stock} + ' unidades'">20 unidades</b><div class="size-stock-list"><span>S <b th:text="${existencias[p.id]['S']}">0</b></span><span>M <b th:text="${existencias[p.id]['M']}">0</b></span><span>L <b th:text="${existencias[p.id]['L']}">0</b></span><span>XL <b th:text="${existencias[p.id]['XL']}">0</b></span></div></td><td class="action-cell" th:if="${puedeEditar or puedeEliminar}"><a class="btn" th:href="@{/productos/editar/{id}(id=${p.id})}" th:if="${puedeEditar}">Editar</a><form th:if="${puedeEliminar}" th:action="@{/productos/eliminar/{id}(id=${p.id})}" method="post" onsubmit="return confirm('¿Eliminar este producto?');"><button class="btn btn-peligro" type="submit">Eliminar</button></form></td></tr>
+        <tr th:if="${#lists.isEmpty(productos)}"><td colspan="4" class="empty-state">No hay productos que coincidan con la búsqueda.</td></tr>
+    </tbody></table></div></section>
+</main></div></body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GAMMS | Cliente</title><link rel="stylesheet" th:href="@{/css/gamms.css}"></head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor"><div th:replace="~{fragments/layout :: sidebar}"></div>
+<main class="main dashboard-main">
+    <div class="page-heading"><div><span class="eyebrow">DIRECTORIO GAMMS</span><h1>Clientes</h1><p>Guarda los datos de contacto para asociarlos a las ventas.</p></div><a class="btn" th:href="@{/clientes}">← Volver al directorio</a></div>
+    <form class="formulario client-form" th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+        <h3 th:text="*{id == null} ? 'Registrar cliente' : 'Editar cliente'">Registrar cliente</h3>
+        <input type="hidden" th:field="*{id}">
+        <div class="campo"><label>Nombres y apellidos</label><input type="text" th:field="*{nombres}" maxlength="100" autocomplete="name" required></div>
+        <div class="form-row"><div class="campo"><label>Documento de identidad</label><input type="text" th:field="*{documento}" maxlength="20" required></div><div class="campo"><label>Teléfono</label><input type="tel" th:field="*{telefono}" maxlength="15" autocomplete="tel"></div></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" th:field="*{email}" maxlength="100" autocomplete="email"></div>
+        <div class="campo"><label>Dirección</label><input type="text" th:field="*{direccion}" maxlength="200" autocomplete="street-address"></div>
+        <div class="form-actions"><button class="btn btn-principal" type="submit">Guardar cliente</button><a class="btn" th:href="@{/clientes}">Cancelar</a></div>
+    </form>
+</main></div></body></html>

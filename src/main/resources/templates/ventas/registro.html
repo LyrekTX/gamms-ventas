@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GAMMS | Ventas</title>
+    <link rel="stylesheet" th:href="@{/css/gamms.css}">
+</head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <main class="main dashboard-main">
+        <div class="page-heading"><div><span class="eyebrow">OPERACIÓN DE TIENDA</span><h1>Ventas</h1><p>Registra cobros de mostrador y consulta las operaciones recientes.</p></div><span class="role-badge">Punto de venta</span></div>
+        <div class="msg error" th:if="${error}" th:text="${error}"></div>
+        <div class="msg exito" th:if="${exito}" th:text="${exito}"></div>
+        <section class="dash-card sale-compose">
+            <div class="section-heading"><div><span class="eyebrow">NUEVA OPERACIÓN</span><h2>Registrar una venta</h2></div></div>
+            <form class="barra sale-form" th:action="@{/ventas/agregar}" method="post">
+                <label>Producto<select name="productoId" id="venta-producto" required><option value="">Selecciona un producto</option><option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre} + ' · stock ' + ${p.stock} + ' · S/ ' + ${#numbers.formatDecimal(p.precio, 1, 2)}"></option></select></label>
+                <label>Talla<select name="talla" id="venta-talla" required><option value="">Elige talla</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option></select></label>
+                <label>Cantidad<input type="number" name="cantidad" id="venta-cantidad" min="1" value="1" required></label>
+                <small id="venta-disponible" class="sale-stock-hint">Elige producto y talla para ver las unidades disponibles.</small>
+                <button class="btn btn-principal" type="submit">Agregar al detalle</button>
+            </form>
+        </section>
+        <section class="sale-cart"><h2>Detalle de la venta</h2><div class="table-scroll"><table class="dash-table"><thead><tr><th>Producto</th><th>Talla</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead><tbody>
+            <tr th:each="d, st : ${detalles}"><td class="total-cell" th:text="${d.producto.nombre}">Producto</td><td><span class="size-tag" th:text="${d.talla}">M</span></td><td th:text="${d.cantidad}">1</td><td th:text="'S/ ' + ${#numbers.formatDecimal(d.precio, 1, 2)}">S/ 0.00</td><td th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal, 1, 2)}">S/ 0.00</td><td><form th:action="@{/ventas/quitar/{i}(i=${st.index})}" method="post"><button class="btn btn-peligro" type="submit">Quitar</button></form></td></tr>
+            <tr th:if="${#lists.isEmpty(detalles)}"><td colspan="6" class="empty-state">Agrega producto, talla y cantidad para preparar esta venta.</td></tr>
+        </tbody></table></div></section>
+        <section class="sale-confirm dash-card">
+            <div class="sale-total"><span class="eyebrow">TOTAL A COBRAR</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(total, 1, 2)}">S/ 0.00</strong></div>
+            <form th:action="@{/ventas/guardar}" method="post" class="sale-confirm-form">
+                <div class="sale-customer-fields">
+                    <label>DNI <input type="text" name="documento" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="DNI del cliente"></label>
+                    <label>Correo electrónico <input type="email" name="email" maxlength="100" autocomplete="email" placeholder="cliente@correo.com"></label>
+                    <label>Nombre <input type="text" name="nombreCliente" maxlength="100" autocomplete="name" placeholder="Solo si es cliente nuevo"></label>
+                </div>
+                <p class="sale-customer-help">Buscamos primero por DNI y luego por correo. Si no existe, escribe el nombre para crear su ficha. Deja los campos vacíos para una venta de mostrador.</p>
+                <button class="btn btn-principal" type="submit" th:disabled="${#lists.isEmpty(detalles)}">Confirmar venta</button>
+            </form>
+        </section>
+        <section class="dash-card recent-card sales-history"><div class="section-heading"><div><span class="eyebrow">REGISTRO</span><h2>Ventas recientes</h2></div></div><div class="table-scroll"><table class="dash-table"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Teléfono</th><th>Entrega / dirección</th><th>Referencia</th><th>Estado</th><th>Atendió</th><th class="align-right">Total</th><th></th></tr></thead><tbody>
+            <tr th:each="v : ${historial}"><td class="order-number"><a th:href="@{/ventas/{id}(id=${v.id})}" th:text="'#' + ${v.id}">#1</a></td><td th:text="${#temporals.format(v.fechaVenta, 'dd/MM/yyyy HH:mm')}">06/12/2026</td><td th:text="${v.cliente != null ? v.cliente.nombres : 'Venta de mostrador'}">Mostrador</td><td th:text="${v.telefonoContacto != null ? v.telefonoContacto : (v.cliente != null and v.cliente.telefono != null ? v.cliente.telefono : '—')}">999 999 999</td><td th:text="${v.tipoEntrega == 'DELIVERY' ? v.direccionEntrega + ', ' + v.distritoEntrega : (v.tipoEntrega == 'RETIRO' ? 'Recojo en GAMMS · Chiclayo' : 'Mostrador')}">Dirección</td><td th:text="${v.referenciaEntrega != null and !#strings.isEmpty(v.referenciaEntrega) ? v.referenciaEntrega : '—'}">Referencia</td><td th:text="${v.estado}">PENDIENTE</td><td th:text="${v.referenciaWeb != null ? 'Tienda online' : v.usuario.usuario}">equipo</td><td class="align-right total-cell" th:text="'S/ ' + ${#numbers.formatDecimal(v.total, 1, 2)}">S/ 0.00</td><td><a class="text-link" th:href="@{/ventas/{id}(id=${v.id})}">Detalle</a></td></tr>
+            <tr th:if="${#lists.isEmpty(historial)}"><td colspan="10" class="empty-state">Aún no hay ventas registradas.</td></tr>
+        </tbody></table></div></section>
+    </main>
+</div>
+<script th:inline="javascript">
+const stockPorTalla = /*[[${existencias}]]*/ {};
+const productoVenta = document.getElementById('venta-producto');
+const tallaVenta = document.getElementById('venta-talla');
+const cantidadVenta = document.getElementById('venta-cantidad');
+const disponibleVenta = document.getElementById('venta-disponible');
+function actualizarTallasVenta(){
+    const stocks = stockPorTalla[productoVenta.value] || {};
+    let primeraDisponible = '';
+    [...tallaVenta.options].slice(1).forEach(opcion=>{
+        const disponibles = Number(stocks[opcion.value] || 0);
+        opcion.disabled = !productoVenta.value || disponibles < 1;
+        opcion.textContent = `${opcion.value}${productoVenta.value ? ` · ${disponibles} disp.` : ''}`;
+        if(disponibles > 0 && !primeraDisponible) primeraDisponible=opcion.value;
+    });
+    if(tallaVenta.value && tallaVenta.selectedOptions[0]?.disabled) tallaVenta.value='';
+    const disponibles = Number(stocks[tallaVenta.value] || 0);
+    cantidadVenta.max = disponibles || '';
+    if(Number(cantidadVenta.value) > disponibles && disponibles > 0) cantidadVenta.value=disponibles;
+    disponibleVenta.textContent = tallaVenta.value ? `${disponibles} unidades disponibles en talla ${tallaVenta.value}.` : (productoVenta.value ? 'Selecciona una talla disponible.' : 'Elige producto y talla para ver las unidades disponibles.');
+}
+productoVenta.addEventListener('change',()=>{tallaVenta.value='';actualizarTallasVenta()});
+tallaVenta.addEventListener('change',actualizarTallasVenta);
+actualizarTallasVenta();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'GAMMS | Venta #' + ${venta.id}">GAMMS | Detalle de venta</title>
+    <link rel="stylesheet" th:href="@{/css/gamms.css}">
+    <style>
+        .order-wrap{max-width:1180px}.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}.order-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:1rem;margin-top:1.2rem}.order-card{padding:clamp(1rem,3vw,1.5rem)}.order-card h2{margin:0 0 1rem;font-size:1rem}.order-info{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}.order-info div{min-width:0}.order-info small{display:block;color:#777;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}.order-info b,.order-info span{overflow-wrap:anywhere}.order-address{grid-column:1/-1}.order-total{display:flex;justify-content:space-between;gap:.8rem;padding:.55rem 0}.order-total.grand{border-top:1px solid #ddd;margin-top:.5rem;padding-top:1rem;font-weight:900;font-size:1.1rem}.order-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1rem}.order-actions select{padding:.7rem;border:1px solid #ddd;background:#fff;min-width:170px}.order-status{display:inline-block;padding:.4rem .65rem;background:#eff4e5;font-size:.75rem;font-weight:800;letter-spacing:.04em}
+        @media(max-width:760px){.order-grid{grid-template-columns:1fr}.order-info{grid-template-columns:1fr 1fr}}@media(max-width:420px){.order-info{grid-template-columns:1fr}.order-address{grid-column:auto}}
+    </style>
+</head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <main class="main dashboard-main order-wrap">
+        <div class="order-top page-heading">
+            <div><span class="eyebrow" th:text="${venta.referenciaWeb != null ? 'PEDIDO DE TIENDA ONLINE' : 'VENTA DE MOSTRADOR'}">PEDIDO</span><h1 th:text="'Venta #' + ${venta.id}">Venta #1</h1><p th:text="${#temporals.format(venta.fechaVenta, 'dd/MM/yyyy HH:mm')}">Fecha</p></div>
+            <div><span class="order-status" th:text="${venta.estado}">PENDIENTE</span><p th:if="${venta.referenciaWeb != null}" class="sub" th:text="'Referencia ' + ${venta.referenciaWeb}"></p></div>
+        </div>
+        <div class="msg error" th:if="${error}" th:text="${error}"></div><div class="msg exito" th:if="${exito}" th:text="${exito}"></div>
+        <div class="order-grid">
+            <section class="dash-card order-card">
+                <h2>Productos vendidos</h2>
+                <div class="table-scroll"><table class="dash-table"><thead><tr><th>Producto</th><th>Talla</th><th>Cantidad</th><th>Precio</th><th class="align-right">Importe</th></tr></thead><tbody>
+                    <tr th:each="d : ${venta.detalles}"><td class="total-cell" th:text="${d.producto.nombre}">Prenda</td><td th:text="${d.talla != null ? d.talla : '—'}">M</td><td th:text="${d.cantidad}">1</td><td th:text="'S/ ' + ${#numbers.formatDecimal(d.precio,1,2)}">S/ 0.00</td><td class="align-right" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}">S/ 0.00</td></tr>
+                </tbody></table></div>
+                <div class="order-total"><span>Subtotal de prendas</span><b th:text="'S/ ' + ${#numbers.formatDecimal(venta.subtotal,1,2)}">S/ 0.00</b></div>
+                <div class="order-total"><span>Envío</span><b th:text="'S/ ' + ${#numbers.formatDecimal(venta.costoEnvio,1,2)}">S/ 0.00</b></div>
+                <div class="order-total grand"><span>Total</span><b th:text="'S/ ' + ${#numbers.formatDecimal(venta.total,1,2)}">S/ 0.00</b></div>
+            </section>
+            <div>
+                <section class="dash-card order-card">
+                    <h2>Cliente y contacto</h2>
+                    <div class="order-info">
+                        <div><small>Nombre</small><b th:text="${venta.cliente != null ? venta.cliente.nombres : 'Venta de mostrador'}">Cliente</b></div>
+                        <div><small>Correo</small><span th:text="${venta.cliente != null and venta.cliente.email != null ? venta.cliente.email : '—'}">correo</span></div>
+                        <div><small>Teléfono del pedido</small><b th:text="${venta.telefonoContacto != null ? venta.telefonoContacto : (venta.cliente != null ? venta.cliente.telefono : '—')}">999 999 999</b></div>
+                        <div><small>Atendió</small><span th:text="${venta.referenciaWeb != null ? 'Tienda online' : venta.usuario.usuario}">equipo</span></div>
+                    </div>
+                </section>
+                <section class="dash-card order-card" style="margin-top:1rem">
+                    <h2>Entrega y pago</h2>
+                    <div class="order-info">
+                        <div><small>Entrega</small><b th:text="${venta.tipoEntrega == 'DELIVERY' ? 'Delivery' : (venta.tipoEntrega == 'RETIRO' ? 'Recojo en tienda' : 'Mostrador')}">Delivery</b></div>
+                        <div><small>Método de pago</small><b th:text="${venta.metodoPago == 'TARJETA_DEMO' ? 'Tarjeta · demostración' : (venta.metodoPago == 'YAPE_DEMO' ? 'Yape · demostración' : (venta.metodoPago == 'EFECTIVO' ? 'Efectivo' : 'Venta de mostrador'))}">Efectivo</b></div>
+                        <div class="order-address" th:if="${venta.tipoEntrega == 'DELIVERY'}"><small>Dirección de envío</small><b th:text="${venta.direccionEntrega}">Dirección</b><span th:text="${' · ' + venta.distritoEntrega}"> · Distrito</span><p th:if="${venta.referenciaEntrega != null and !#strings.isEmpty(venta.referenciaEntrega)}" th:text="'Referencia: ' + ${venta.referenciaEntrega}"></p></div>
+                        <div class="order-address" th:if="${venta.tipoEntrega == 'RETIRO'}"><small>Punto de recojo</small><b>GAMMS · Chiclayo</b></div>
+                    </div>
+                </section>
+                <section class="dash-card order-card" style="margin-top:1rem" th:if="${venta.referenciaWeb != null and venta.estado != 'COMPLETADA' and venta.estado != 'CANCELADA'}">
+                    <h2>Seguimiento del pedido</h2><p class="sub">Actualiza el estado para que el equipo sepa qué sigue.</p>
+                    <form class="order-actions" th:action="@{/ventas/{id}/estado(id=${venta.id})}" method="post">
+                        <select name="estado" aria-label="Estado del pedido"><option value="PENDIENTE" th:if="${venta.estado == 'PENDIENTE'}" selected>Pendiente</option><option value="PREPARANDO" th:if="${venta.estado == 'REGISTRADA' or venta.estado == 'PENDIENTE' or venta.estado == 'PREPARANDO'}" th:selected="${venta.estado == 'PREPARANDO'}">Preparando</option><option value="ENVIADO" th:if="${venta.tipoEntrega == 'DELIVERY' and (venta.estado == 'PREPARANDO' or venta.estado == 'ENVIADO')}" th:selected="${venta.estado == 'ENVIADO'}">En camino</option><option value="COMPLETADA" th:if="${venta.estado == 'ENVIADO' or (venta.tipoEntrega == 'RETIRO' and venta.estado == 'PREPARANDO') or venta.estado == 'COMPLETADA'}" th:selected="${venta.estado == 'COMPLETADA'}">Entregado / retirado</option></select>
+                        <button class="btn btn-principal" type="submit">Guardar estado</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+        <p style="margin-top:1rem"><a class="btn borde" th:href="@{/ventas}">← Volver a ventas</a></p>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GAMMS | Panel de gestión</title>
+    <link rel="stylesheet" th:href="@{/css/gamms.css}">
+</head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <main class="main dashboard-main">
+        <div class="dash-heading">
+            <div><span class="eyebrow">PANEL DE CONTROL · GAMMS</span>
+                <h1>Hola, <span th:text="${session.usuario}">equipo</span></h1>
+                <p>Resumen de la tienda y actividad reciente.</p>
+            </div>
+            <span class="role-badge" th:text="${nombreRol}">Equipo de tienda</span>
+        </div>
+        <div class="msg error" th:if="${sinPermiso}">Tu perfil no tiene permiso para esa sección.</div>
+
+        <section class="dash-stats">
+            <article class="dash-stat featured"><span>Ventas de hoy</span><strong th:text="${ventasHoy}">0</strong><small>operaciones registradas</small></article>
+            <article class="dash-stat"><span>Ingreso de hoy</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(totalHoy, 1, 2)}">S/ 0.00</strong><small>total de ventas del día</small></article>
+            <article class="dash-stat"><span>Clientes</span><strong th:text="${totalClientes}">0</strong><small>registrados en GAMMS</small></article>
+            <article class="dash-stat"><span>Productos</span><strong th:text="${totalProductos}">0</strong><small>en el catálogo</small></article>
+        </section>
+
+        <section class="dash-grid">
+            <article class="dash-card dash-chart">
+                <div class="section-heading"><div><span class="eyebrow">ÚLTIMOS 7 DÍAS</span><h2>Rendimiento de ventas</h2></div><a class="text-link" th:href="@{/reportes}" th:if="${esAdmin or esGerente}">Ver reportes →</a></div>
+                <div class="grafico-caja"><canvas id="graficoVentas" aria-label="Gráfico de ventas de los últimos siete días"></canvas></div>
+            </article>
+            <article class="dash-card">
+                <div class="section-heading"><div><span class="eyebrow">ATENCIÓN</span><h2>Stock por revisar</h2></div><a class="text-link" th:href="@{/productos}" th:if="${esAdmin or esGerente}">Inventario →</a></div>
+                <div class="low-stock-list" th:if="${!#lists.isEmpty(stockBajo)}">
+                    <div class="low-stock-row" th:each="p : ${stockBajo}"><span><b th:text="${p.nombre}">Producto</b><small>Existencias totales</small></span><strong th:text="${p.stock}">0</strong></div>
+                </div>
+                <p class="empty-state" th:if="${#lists.isEmpty(stockBajo)}">No hay productos con stock crítico.</p>
+            </article>
+        </section>
+
+        <section class="dash-card recent-card">
+            <div class="section-heading"><div><span class="eyebrow">ACTIVIDAD</span><h2>Ventas recientes</h2></div><a class="text-link" th:href="@{/ventas}">Registrar venta →</a></div>
+            <div class="table-scroll"><table class="dash-table"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Atendió</th><th>Estado</th><th class="align-right">Total</th></tr></thead>
+                <tbody><tr th:each="v : ${ventasRecientes}"><td class="order-number"><a th:href="@{/ventas/{id}(id=${v.id})}" th:text="'#' + ${v.id}">#1</a></td><td th:text="${#temporals.format(v.fechaVenta, 'dd/MM/yyyy HH:mm')}">06/12/2026</td><td th:text="${v.cliente != null ? v.cliente.nombres : 'Venta de mostrador'}">Mostrador</td><td th:text="${v.referenciaWeb != null ? 'Tienda online' : v.usuario.usuario}">admin</td><td><span class="status-pill" th:text="${v.estado}">REGISTRADA</span></td><td class="align-right total-cell" th:text="'S/ ' + ${#numbers.formatDecimal(v.total, 1, 2)}">S/ 0.00</td><td><a class="text-link" th:href="@{/ventas/{id}(id=${v.id})}">Ver cliente y entrega</a></td></tr>
+                <tr th:if="${#lists.isEmpty(ventasRecientes)}"><td colspan="7" class="empty-state">Todavía no hay ventas. Registra la primera para ver aquí la actividad.</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dash-quick-links"><a th:href="@{/ventas}"><span>＋</span><b>Registrar venta</b><small>Crear una nueva operación</small></a><a th:href="@{/clientes}"><span>♙</span><b>Ver clientes</b><small>Consultar y registrar clientes</small></a><a th:href="@{/productos}" th:if="${esAdmin}"><span>▦</span><b>Gestionar productos</b><small>Revisar el catálogo</small></a><a th:href="@{/productos}" th:if="${esGerente}"><span>▦</span><b>Consultar inventario</b><small>Revisar existencias</small></a><a th:href="@{/reportes}" th:if="${esAdmin or esGerente}"><span>▤</span><b>Ver reportes</b><small>Analizar resultados de venta</small></a></section>
+    </main>
+</div>
+<script th:inline="javascript">
+(() => {
+    const labels = /*[[${etiquetas}]]*/ [];
+    const values = /*[[${valores}]]*/ [];
+    const canvas = document.getElementById('graficoVentas');
+    if (!canvas) return;
+    const draw = () => {
+        const ratio = window.devicePixelRatio || 1, width = canvas.clientWidth, height = canvas.clientHeight;
+        if (!width || !height) return;
+        canvas.width = width * ratio; canvas.height = height * ratio;
+        const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio);
+        const pad = {top: 16, right: 12, bottom: 34, left: 44};
+        const chartW = width - pad.left - pad.right, chartH = height - pad.top - pad.bottom;
+        const max = Math.max(1, ...values), step = chartW / Math.max(values.length, 1);
+        ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#777';
+        for (let i=0;i<4;i++) { const y=pad.top+chartH*i/3; ctx.strokeStyle='#eceae4'; ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(width-pad.right,y);ctx.stroke();ctx.fillText(Math.round(max*(1-i/3)),pad.left-8,y+4); }
+        values.forEach((v,i)=>{const h=Math.max(2,chartH*(Number(v)/max));const x=pad.left+i*step+step*.22;const w=step*.56;ctx.fillStyle='#c6f432';ctx.fillRect(x,pad.top+chartH-h,w,h);ctx.fillStyle='#6b6b6b';ctx.textAlign='center';ctx.fillText(labels[i]||'',x+w/2,height-10);});
+    };
+    draw(); window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>

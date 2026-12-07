@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GAMMS | Producto</title><link rel="stylesheet" th:href="@{/css/gamms.css}"></head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor"><div th:replace="~{fragments/layout :: sidebar}"></div>
+<main class="main dashboard-main">
+    <div class="page-heading"><div><span class="eyebrow">CATÁLOGO E INVENTARIO</span><h1>Productos</h1><p>Define el precio y las unidades disponibles en cada talla.</p></div><a class="btn" th:href="@{/productos}">← Volver al catálogo</a></div>
+    <form class="formulario client-form product-form" th:action="@{/productos/guardar}" th:object="${producto}" method="post">
+        <h3 th:text="*{id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo producto</h3>
+        <input type="hidden" th:field="*{id}">
+        <div class="campo"><label>Nombre del producto</label><input type="text" th:field="*{nombre}" maxlength="100" required></div>
+        <div class="campo"><label>Descripción</label><textarea th:field="*{descripcion}" maxlength="500" rows="3"></textarea></div>
+        <div class="campo"><label>Precio de venta (S/)</label><input type="number" step="0.01" min="0" th:field="*{precio}" required></div>
+        <div class="inventory-editor"><div><span class="eyebrow">INVENTARIO POR TALLA</span><p>El stock total se calcula automáticamente.</p></div><div class="inventory-size-fields">
+            <label>S<input type="number" name="stockS" min="0" th:value="${tallas['S']}" required></label>
+            <label>M<input type="number" name="stockM" min="0" th:value="${tallas['M']}" required></label>
+            <label>L<input type="number" name="stockL" min="0" th:value="${tallas['L']}" required></label>
+            <label>XL<input type="number" name="stockXL" min="0" th:value="${tallas['XL']}" required></label>
+        </div><div class="inventory-total">Stock total <strong id="stock-total">0</strong> unidades</div></div>
+        <div class="form-actions"><button class="btn btn-principal" type="submit">Guardar producto</button><a class="btn" th:href="@{/productos}">Cancelar</a></div>
+    </form>
+</main></div>
+<script>
+const stockInputs=[...document.querySelectorAll('.inventory-size-fields input')];
+const stockTotal=document.getElementById('stock-total');
+function updateStockTotal(){stockTotal.textContent=stockInputs.reduce((sum,input)=>sum+(parseInt(input.value,10)||0),0)}
+stockInputs.forEach(input=>input.addEventListener('input',updateStockTotal));updateStockTotal();
+</script>
+</body></html>

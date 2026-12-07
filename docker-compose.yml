@@ -1,0 +1,12 @@
+services:
+  gamms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gamms:final
+    container_name: gamms-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"

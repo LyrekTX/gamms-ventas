@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GAMMS | Clientes</title><link rel="stylesheet" th:href="@{/css/gamms.css}"></head>
+<body class="panel-body">
+<div th:replace="~{fragments/layout :: header}"></div>
+<div class="contenedor"><div th:replace="~{fragments/layout :: sidebar}"></div>
+<main class="main dashboard-main">
+    <div class="page-heading"><div><span class="eyebrow">RELACIÓN CON CLIENTES</span><h1>Clientes</h1><p>Consulta la información de contacto y mantén actualizada tu cartera.</p></div><a class="btn btn-principal" th:href="@{/clientes/nuevo}">＋ Nuevo cliente</a></div>
+    <section class="dash-card client-tools"><div><span class="eyebrow">DIRECTORIO GAMMS</span><strong th:text="${clientes.size()}">0</strong><small>clientes encontrados</small></div><form th:action="@{/clientes}" method="get" class="client-search"><input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre"><button class="btn" type="submit">Buscar</button><a class="clear-search" th:href="@{/clientes}" th:if="${q != null and !q.isEmpty()}">Limpiar</a></form></section>
+    <section class="dash-card recent-card"><div class="table-scroll"><table class="dash-table"><thead><tr><th>Cliente</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th th:if="${puedeEditar or puedeEliminar}">Acciones</th></tr></thead><tbody>
+        <tr th:each="c : ${clientes}"><td><b class="client-name" th:text="${c.nombres}">Nombre</b></td><td th:text="${c.documento != null ? c.documento : '—'}">00000000</td><td th:text="${c.telefono != null ? c.telefono : '—'}">—</td><td th:text="${c.email != null ? c.email : '—'}">—</td><td th:if="${puedeEditar or puedeEliminar}" class="action-cell"><a class="btn" th:href="@{/clientes/editar/{id}(id=${c.id})}" th:if="${puedeEditar}">Editar</a><form th:if="${puedeEliminar}" th:action="@{/clientes/eliminar/{id}(id=${c.id})}" method="post" onsubmit="return confirm('¿Eliminar este cliente?');"><button class="btn btn-peligro" type="submit">Eliminar</button></form></td></tr>
+        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="5" class="empty-state">No hay clientes para mostrar. Registra uno para asociarlo a las ventas.</td></tr>
+    </tbody></table></div></section>
+</main></div></body></html>

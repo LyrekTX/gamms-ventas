@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 1014)
-Total output lines: 75
-
 # GAMMS — Proyecto final
 
 Aplicación web para la tienda ficticia GAMMS, desarrollada como caso académico. La tienda pública permite consultar prendas sin iniciar sesión; **Mi cuenta** reúne el acceso y registro de compradores y el inicio de sesión del personal.
@@ -34,7 +31,9 @@ Define estas variables antes de iniciar:
 | `DB_USERNAME` | Usuario de la base de datos. |
 | `DB_PASSWORD` | Contraseña de SQL Server. |
 | `GAMMS_ADMIN_USERNAME` | Usuario propietario inicial opcional. |
-| `GAMMS_ADMIN_PASSWORD` | Contraseña para crear el propiet…14 tokens truncated…` valida el esquema; no crea ni migra tablas automáticamente.
+| `GAMMS_ADMIN_PASSWORD` | Contraseña para crear el propietario inicial. |
+
+`spring.jpa.hibernate.ddl-auto=validate` valida el esquema; no crea ni migra tablas automáticamente.
 
 ### Ejecutar en Windows PowerShell
 
@@ -73,4 +72,3 @@ Ejecuta `.\mvnw.cmd test` para las pruebas unitarias de validación y autenticac
 - [Guía técnica y de despliegue](docs/GUIA_TECNICA.md)
 
 La configuración de contenedor y CI está incluida, pero la aplicación no está publicada en una nube. Para hacerlo se requiere una cuenta de hosting y una base SQL Server accesible desde ese entorno.
-

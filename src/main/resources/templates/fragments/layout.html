@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="header">
+    <a class="header-brand" th:href="@{/dashboard}"><strong>GAMMS</strong><span>GESTIÓN</span></a>
+    <div class="header-actions">
+        <div class="header-user"><span class="user-avatar" th:text="${#strings.substring(session.usuario,0,1).toUpperCase()}">G</span><span><b th:text="${session.usuario}">usuario</b><small th:text="${session.rol}">ROL</small></span></div>
+        <a class="header-store" th:href="@{/}">Ver tienda ↗</a>
+        <form th:action="@{/logout}" method="post"><button class="header-logout" type="submit">Cerrar sesión</button></form>
+    </div>
+</header>
+<aside th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-caption">MENÚ PRINCIPAL</div>
+    <a th:href="@{/dashboard}" th:classappend="${seccion == 'dashboard'} ? 'active'"><span>◫</span>Resumen</a>
+    <a th:href="@{/ventas}" th:classappend="${seccion == 'ventas'} ? 'active'"><span>↗</span>Ventas</a>
+    <a th:href="@{/clientes}" th:classappend="${seccion == 'clientes'} ? 'active'"><span>♙</span>Clientes</a>
+    <a th:if="${session.rol == 'PROPIETARIO' or session.rol == 'ADMINISTRADOR' or session.rol == 'GERENTE'}" th:href="@{/productos}" th:classappend="${seccion == 'productos'} ? 'active'"><span>▦</span>Productos</a>
+    <a th:if="${session.rol == 'PROPIETARIO' or session.rol == 'ADMINISTRADOR' or session.rol == 'GERENTE'}" th:href="@{/reportes}" th:classappend="${seccion == 'reportes'} ? 'active'"><span>▤</span>Reportes</a>
+    <div class="sidebar-bottom"><span>Sesión segura de GAMMS</span></div>
+</aside>
+</body>
+</html>
